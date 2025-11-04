@@ -1,0 +1,125 @@
+import React, { useState } from "react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { motion } from "framer-motion";
+
+export default function MollySite() {
+  const [showGallery, setShowGallery] = useState(true);
+  const molly = {
+    name: "Molly",
+    breed: "West Highland White Terrier",
+    food: "Agility Gold",
+    nextVet: "2025-11-20",
+    weightLog: [
+      { month: "Jun", kg: 6.2 },
+      { month: "Jul", kg: 6.3 },
+      { month: "Aug", kg: 6.4 },
+      { month: "Sep", kg: 6.5 },
+      { month: "Oct", kg: 6.4 },
+      { month: "Nov", kg: 6.5 }
+    ],
+    trainings: [
+      { month: "Nov 2025", topic: "Obediencia básica" },
+      { month: "Dec 2025", topic: "Socialización en parque" }
+    ],
+    photos: [
+      "https://place-puppy.com/300x300",
+      "https://place-puppy.com/301x301",
+      "https://place-puppy.com/302x302"
+    ]
+  };
+
+  function downloadCSV() {
+    const header = ["Mes", "Peso (kg)"].join(",") + "\\n";
+    const rows = molly.weightLog.map(r => `${r.month},${r.kg}`).join("\\n");
+    const csv = header + rows;
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "molly_peso_log.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="min-h-screen p-6 font-sans">
+      <header className="max-w-4xl mx-auto flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-extrabold">Molly — Westy</h1>
+          <p className="text-sm opacity-80">Plan integral y progreso</p>
+        </div>
+        <div className="text-right">
+          <div className="text-xs opacity-80">Próxima cita veterinaria</div>
+          <div className="font-medium">{molly.nextVet}</div>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <section className="col-span-1 bg-white rounded-2xl p-4 shadow-sm">
+          <img src={molly.photos[0]} alt="Molly" className="w-full rounded-xl mb-3" />
+          <h2 className="text-lg font-semibold">{molly.name}</h2>
+          <div className="text-sm opacity-80">Raza: {molly.breed}</div>
+          <div className="mt-3 text-sm"><strong>Alimentación:</strong> {molly.food}</div>
+          <div className="mt-4">
+            <button onClick={() => setShowGallery(s => !s)} className="px-3 py-2 rounded-full border text-sm">
+              {showGallery ? "Ocultar galería" : "Mostrar galería"}
+            </button>
+            <button onClick={downloadCSV} className="ml-2 px-3 py-2 rounded-full bg-sky-600 text-white text-sm">
+              Descargar peso (CSV)
+            </button>
+          </div>
+        </section>
+
+        <section className="md:col-span-2 bg-white rounded-2xl p-4 shadow-sm">
+          <h3 className="font-semibold mb-3">Registro de peso (últimos meses)</h3>
+          <div style={{ height: 240 }} className="mb-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={molly.weightLog} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="month" />
+                <YAxis domain={['dataMin - 0.5', 'dataMax + 0.5']} />
+                <Tooltip />
+                <Line type="monotone" dataKey="kg" stroke="#8884d8" strokeWidth={2} dot={{ r: 4 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="p-3 rounded-lg border">
+              <h4 className="font-medium">Adiestramiento próximo</h4>
+              <ul className="text-sm mt-2 list-disc list-inside">
+                {molly.trainings.map((t, i) => (
+                  <li key={i}>{t.month} — {t.topic}</li>
+                ))}
+              </ul>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="p-3 rounded-lg border">
+              <h4 className="font-medium">Rutina diaria (resumen)</h4>
+              <ol className="text-sm mt-2 list-decimal list-inside">
+                <li>Desayuno: {molly.food} (cantidad según vet)</li>
+                <li>Ejercicio: 30–40 min (paseo + juegos)</li>
+                <li>Juegos de inteligencia: 15 min</li>
+              </ol>
+            </motion.div>
+          </div>
+        </section>
+
+        {showGallery && (
+          <section className="col-span-1 md:col-span-3 bg-white rounded-2xl p-4 shadow-sm">
+            <h3 className="font-semibold mb-3">Galería</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {molly.photos.map((p, i) => (
+                <img key={i} src={p} alt={`Molly-${i}`} className="w-full h-32 object-cover rounded-lg" />
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+
+      <footer className="max-w-4xl mx-auto mt-6 text-center text-xs opacity-70">
+        Hecho con ❤️ para Molly — despliega en Vercel o Netlify.
+      </footer>
+    </div>
+  );
+}
